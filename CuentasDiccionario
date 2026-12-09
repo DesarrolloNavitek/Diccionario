@@ -190,6 +190,62 @@ drop table Temporal_Inv
 
 
 
+/*******************  Entrada Diversa     ****************/
+DECLARE @id int = 256530,
+@Almacen		varchar(10) = '10'
+
+
+INSERT INTO InvD (ID,
+Renglon, 
+RenglonSub, 
+RenglonID, 
+RenglonTipo, 
+Almacen, 
+Codigo, 
+Articulo,
+Cantidad,
+Costo,
+ContUso, 
+FechaRequerida,
+--Unidad,
+Tarima,
+Factor, 
+CantidadInventario, 
+Sucursal, 
+SucursalOrigen,
+FechaCaducidad)
+
+SELECT @id, 
+ROW_NUMBER() OVER(order BY Articulo)*2048,
+0,
+RenglonId,
+'L',
+@Almacen,
+NULL,
+Articulo,
+ROUND(Cantidad,4),
+ROUND(Costo_Unitario,4), --EXCEL
+Centro_costos,
+GETDATE(),
+NULL,
+--Tarima,
+1,
+NULL,
+0,
+0,
+Caducidad
+FROM Temporal_Inv
+
+
+INSERT INTO SerieLoteMov (Sucursal, Empresa, Modulo, ID, RenglonID, Articulo, SubCuenta, SerieLote, Cantidad, CantidadAlterna, Propiedades, Ubicacion, Cliente, Localizacion, FechaCaducidad, Virtual)
+
+SELECT Sucursal, 'NVK','INV',ID,a.RenglonID,a.Articulo,'',Series_Lotes,ROUND(a.Cantidad,4), NULL, NULL, NULL, NULL, NULL, Caducidad, NULL
+  FROM InvD a
+  LEFT JOIN Temporal_Inv b ON a.Articulo = b.articulo and a.RenglonID = b.RenglonID
+ WHERE Id=@id
+
+drop table Temporal_Inv
+
    select * from SaldoU where Cuenta = 'ESP116202' and Sucursal = 1 and Grupo = '1A'
 
 select top 10 * from AuxiliarU where Rama = 'INV' and Cuenta ='ESP116202' order by Fecha
